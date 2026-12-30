@@ -7,6 +7,7 @@ Windows drive stays as it is.
 |---|---|
 | `setup.sh` | Updates, firewall, NVIDIA driver, Docker, Steam, Tailscale, audit tools. Installs nothing from Anthropic |
 | `verify.sh` | Reports the finished setup. Changes no settings |
+| `models.sh` | Downloads public models from their publisher's page and checks each file |
 | `optional-claude.sh` | Only if wanted: Claude Code in a restricted account |
 | `REVIEW-PROMPT.md` | Prompt for having another company's model review these files |
 
@@ -67,13 +68,26 @@ changing anything.
 - Run `sudo lynis audit system` for an independent audit.
 - Read the report, then give it to the outside reviewer too.
 
+## 5. Models, when you want them
+`bash models.sh` lists them. Only public models are included, each pinned to one
+version and checked against the SHA256 its publisher shows. Nothing comes from
+the Windows drive, and personal files or LoRAs do not belong in this repository.
+Copy those over privately if you want them. `models.sh` only downloads files; the
+program that runs them is not part of this setup yet.
+
+The models are Unsloth's compressed versions, not files from the original makers
+(Meta and Qwen). A matching checksum proves you got Unsloth's file. It does not
+prove how the model behaves.
+
 ## What has and has not been tested
 - Tested on 2026-12-30 in dry-run mode on Ubuntu 26.04 inside Windows: every
   step runs, the three signing keys match, a wrong key stops the script, and
   `verify.sh` completes.
+- `models.sh`: every link and size was checked, and a small test file confirmed
+  that a wrong checksum is refused. The full models were not downloaded.
 - **Not tested:** a real installation on this hardware. The driver, GPU access in
   Docker, and Steam's 32-bit packages will first run for real on the new drive.
 
 ## Not included
-Remote login (SSH), local models, dsh and ComfyUI. Add them after this base has
+Remote login (SSH), the program that runs the models, dsh and ComfyUI. Add them after this base has
 been checked, so each one can be reviewed separately.

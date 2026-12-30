@@ -1,6 +1,6 @@
 # Prompt for an outside reviewer
 
-Attach `setup.sh`, `optional-claude.sh`, `verify.sh` and `README.md`, then paste:
+Attach `setup.sh`, `models.sh`, `optional-claude.sh`, `verify.sh` and `README.md`, then paste:
 
 > These scripts will set up a new Ubuntu 26.04 LTS desktop with an NVIDIA RTX
 > 3090. An AI model made by Anthropic wrote them, and I want an independent
@@ -18,7 +18,9 @@ Attach `setup.sh`, `optional-claude.sh`, `verify.sh` and `README.md`, then paste
 >    Docker, or read my home folder? What can it still reach?
 > 5. Does `verify.sh` change anything? What could it miss or report wrongly?
 >    Does its report contain anything I should remove before sharing it?
-> 6. What would you change? Separate "must fix before running" from "nice to
+> 6. Does `models.sh` download only from the publisher pages it names? Compare
+>    each checksum with the one on that page. Does it refuse a file that differs?
+> 7. What would you change? Separate "must fix before running" from "nice to
 >    have", and quote the exact line for each finding.
 
 After installing, start a new chat with the reviewer and attach the verify report.
