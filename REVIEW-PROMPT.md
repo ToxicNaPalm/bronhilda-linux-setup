@@ -1,6 +1,7 @@
 # Prompt for an outside reviewer
 
-Attach `setup.sh`, `models.sh`, `optional-claude.sh`, `verify.sh` and `README.md`, then paste:
+Give the reviewer this repository's link, or attach `setup.sh`, `models.sh`,
+`optional-claude.sh`, `verify.sh` and `README.md`. Then paste:
 
 > These scripts will set up a new Ubuntu 26.04 LTS desktop with an NVIDIA RTX
 > 3090. An AI model made by Anthropic wrote them, and I want an independent

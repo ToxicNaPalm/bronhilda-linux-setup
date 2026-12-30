@@ -16,7 +16,8 @@ PC. Claude never runs on the new drive unless `optional-claude.sh` is run. That
 only helps if someone else checks the files first, so do the review below.
 
 ## 1. Review, before installing anything
-1. Give all the files to another company's model with `REVIEW-PROMPT.md`.
+1. Give another company's model this repository's link, or the files from Code >
+   Download ZIP, with the prompt in `REVIEW-PROMPT.md`. It needs no GitHub access.
 2. Settle anything it finds.
 3. On GitHub, open the repository's commit list and write down the first 7
    characters of the newest commit's ID. That is the reviewed version.
@@ -38,7 +39,7 @@ only helps if someone else checks the files first, so do the review below.
    from the motherboard's boot menu.
 
 ## 3. Run the setup
-1. In Firefox on Ubuntu, sign in to GitHub and open this repository. Check that
+1. In Firefox on Ubuntu, open this repository (no sign-in needed). Check that
    the newest commit ID matches the one you wrote down. If it does not, stop:
    something changed after the review.
 2. Choose Code > Download ZIP, extract it, and open a terminal in that folder.
