@@ -16,11 +16,17 @@ PC. Claude never runs on the new drive unless `optional-claude.sh` is run. That
 only helps if someone else checks the files first, so do the review below.
 
 ## 1. Review, before installing anything
-1. Give another company's model this repository's link, or the files from Code >
-   Download ZIP, with the prompt in `REVIEW-PROMPT.md`. It needs no GitHub access.
-2. Settle anything it finds.
-3. On GitHub, open the repository's commit list and write down the first 7
-   characters of the newest commit's ID. That is the reviewed version.
+1. On GitHub, open the repository's commit list, open the newest commit, and
+   copy its **full 40-character ID**. Do not rely on the first 7 characters:
+   someone could deliberately make a different version that shares them.
+2. Give another company's model the prompt in `REVIEW-PROMPT.md` and a link to
+   that exact version, with the full ID in place of `FULL-ID`. It needs no
+   GitHub access:
+   `https://github.com/ToxicNaPalm/bronhilda-linux-setup/tree/FULL-ID`
+3. Settle anything it finds. Any change to the files creates a new ID, and the
+   new version needs its own review.
+4. Look up the reviewed ID on a second device, such as a phone, and keep a copy
+   away from the Windows PC. It is what you check against in part 3.
 
 ## 2. Install Ubuntu
 1. Back up anything on Windows you cannot lose. If BitLocker or device
@@ -39,10 +45,23 @@ only helps if someone else checks the files first, so do the review below.
    from the motherboard's boot menu.
 
 ## 3. Run the setup
-1. In Firefox on Ubuntu, open this repository (no sign-in needed). Check that
-   the newest commit ID matches the one you wrote down. If it does not, stop:
-   something changed after the review.
-2. Choose Code > Download ZIP, extract it, and open a terminal in that folder.
+1. Open a terminal on Ubuntu and download the reviewed version, using the full ID
+   you kept:
+
+```
+sudo apt update
+sudo apt install git
+git clone https://github.com/ToxicNaPalm/bronhilda-linux-setup.git
+cd bronhilda-linux-setup
+git checkout --detach FULL-ID
+git rev-parse HEAD
+git status --short
+```
+
+2. `git rev-parse HEAD` must print exactly the ID you kept, and
+   `git status --short` must print nothing. If either is different, or the
+   checkout fails, stop. A "detached HEAD" message is normal. This proves you
+   have the reviewed files. It does not prove the review was right.
 3. Run the steps one at a time:
 
 ```
