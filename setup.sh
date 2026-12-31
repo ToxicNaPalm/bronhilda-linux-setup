@@ -7,7 +7,8 @@
 #
 # This script never partitions, formats or mounts a drive, never handles a
 # password or token, and does not install any Anthropic software. (That is a
-# separate, optional file: optional-claude.sh.)
+# separate, optional file: optional-claude.sh.) The ssh step asks for a public
+# key, which is not a secret.
 set -euo pipefail
 
 DRY_RUN="${DRY_RUN:-0}"
@@ -174,6 +175,73 @@ CONF
   say "Tailscale traffic is controlled by your Tailscale access rules, not by ufw."
 }
 
+step_ssh() {
+  local key found me ssh_dir
+  me="$(id -un)"; ssh_dir="$HOME/.ssh"
+  if [[ "$DRY_RUN" != 1 ]]; then
+    command -v tailscale > /dev/null || die "Run the tailscale step first."
+    [[ "$(sudo ufw status)" == "Status: active"* ]] || die "The firewall is off. Run the system step first."
+  fi
+  # Safe to run again, for example to add a second device's key.
+  confirm "Turn on SSH login for $me, from your Tailscale devices only, with a key and no password."
+
+  # 1. The public key of the device you will connect from.
+  if [[ "$DRY_RUN" == 1 ]]; then
+    say "(would ask for your other device's public key and add it to $ssh_dir/authorized_keys)"
+  else
+    say "Paste the PUBLIC key from the device you will connect from (one line):"
+    read -r key
+    [[ "$key" =~ ^(ssh-ed25519|sk-ssh-ed25519@openssh\.com|ecdsa-sha2-nistp256|ssh-rsa)\ [A-Za-z0-9+/=]+(\ .*)?$ ]] \
+      || die "That is not a public key line. Never paste a private key."
+    found="$(ssh-keygen -lf - <<< "$key")" || die "That key could not be read."
+    say "Fingerprint: $found"
+    confirm "Does this match the fingerprint shown on the other device?"
+    run install -d -m 0700 "$ssh_dir"
+    printf '  + add the key to %s\n' "$ssh_dir/authorized_keys"
+    # The leading newline protects an existing file that does not end with one.
+    grep -qxF -- "$key" "$ssh_dir/authorized_keys" 2>/dev/null \
+      || printf '\n%s\n' "$key" >> "$ssh_dir/authorized_keys"
+    chmod 0600 "$ssh_dir/authorized_keys"
+  fi
+
+  # 2. The rules, written before the SSH server is installed so it never runs
+  # without them. The two address ranges are the ones Tailscale uses. The first
+  # setting SSH reads wins, and 00- makes this file the first.
+  run sudo install -d -m 0755 /etc/ssh/sshd_config.d
+  write_file /etc/ssh/sshd_config.d/00-tailscale-only.conf <<CONF
+AllowUsers $me@100.64.0.0/10 $me@fd7a:115c:a1e0::/48
+AuthenticationMethods publickey
+PubkeyAuthentication yes
+PasswordAuthentication no
+KbdInteractiveAuthentication no
+PermitRootLogin no
+X11Forwarding no
+CONF
+  run sudo apt-get install -y openssh-server
+
+  # 3. The firewall already blocks everything incoming. This opens SSH on the
+  # Tailscale connection and nowhere else.
+  run sudo ufw allow in on tailscale0 to any port 22 proto tcp
+
+  # 4. Stop if the rules are not the ones in effect.
+  run sudo install -d -m 0755 /run/sshd
+  run sudo sshd -t
+  if [[ "$DRY_RUN" != 1 ]]; then
+    found="$(sudo sshd -T)"
+    if ! grep -qix 'passwordauthentication no' <<< "$found" \
+      || ! grep -qix 'permitrootlogin no' <<< "$found" \
+      || ! grep -qix 'authenticationmethods publickey' <<< "$found" \
+      || ! grep -qiF "allowusers $me@100.64.0.0/10" <<< "$found"; then
+      sudo systemctl disable --now ssh.socket ssh.service || true
+      die "The SSH rules did not take effect, so SSH was turned off."
+    fi
+  fi
+  run sudo systemctl enable ssh.service
+  run sudo systemctl restart ssh.service
+  say "Test it from the other device: ssh $me@THIS-COMPUTERS-TAILSCALE-NAME"
+  say "Then turn Tailscale off on that device and try again. It should fail."
+}
+
 step_audit() {
   confirm "Install Lynis (security audit) and OpenSnitch (asks about outgoing connections)."
   run sudo apt-get install -y lynis opensnitch python3-opensnitch-ui
@@ -190,12 +258,13 @@ Run these one at a time, in this order:
   ./setup.sh docker      Docker with GPU access
   ./setup.sh steam       Steam
   ./setup.sh tailscale   private remote access
+  ./setup.sh ssh         remote login, over Tailscale only
   ./setup.sh audit       tools for checking the result
 Then: ./verify.sh
 TXT
 }
 
 case "${1:-}" in
-  check|system|gpu|docker|steam|tailscale|audit) guard; "step_$1" ;;
+  check|system|gpu|docker|steam|tailscale|ssh|audit) guard; "step_$1" ;;
   *) usage ;;
 esac

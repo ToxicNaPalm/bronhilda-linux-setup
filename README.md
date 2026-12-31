@@ -5,7 +5,7 @@ Windows drive stays as it is.
 
 | File | What it does |
 |---|---|
-| `setup.sh` | Updates, firewall, NVIDIA driver, Docker, Steam, Tailscale, audit tools. Installs nothing from Anthropic |
+| `setup.sh` | Updates, firewall, NVIDIA driver, Docker, Steam, Tailscale, SSH, audit tools. Installs nothing from Anthropic |
 | `verify.sh` | Reports the finished setup. Changes no settings |
 | `models.sh` | Downloads public models from their publisher's page and checks each file |
 | `optional-claude.sh` | Only if wanted: Claude Code in a restricted account |
@@ -76,15 +76,29 @@ Restart, then:
 bash setup.sh docker
 bash setup.sh steam
 bash setup.sh tailscale
+bash setup.sh ssh
 bash setup.sh audit
 bash verify.sh
 ```
+
+Run `sudo tailscale up` and sign in before the `ssh` step.
+
+The `ssh` step lets your other devices log in over Tailscale. It needs a key and
+refuses passwords. It asks for the other device's **public** key. To make one on
+a laptop, run `ssh-keygen -t ed25519`, give it a passphrase, and copy the line in
+the file ending in `.pub`. Never copy the other file. Compare the fingerprint the
+step shows with the one `ssh-keygen` showed on the laptop.
+
+Tailscale signs a device out after a set time (180 days by default). To avoid
+losing remote access, turn off key expiry for this computer in Tailscale's admin
+page. The tradeoff is that its sign-in then never runs out by itself.
 
 Put `DRY_RUN=1` in front of any `setup.sh` step to see what it would do without
 changing anything.
 
 ## 4. Check the result
-- Look for `PROBLEM` lines in the verify report.
+- Look for `PROBLEM` lines in the verify report, and read each `NOTE`. A clean
+  report is not proof: malware with admin rights could hide from it.
 - Run `sudo lynis audit system` for an independent audit.
 - Read the report, then give it to the outside reviewer too.
 
@@ -105,9 +119,15 @@ prove how the model behaves.
   `verify.sh` completes.
 - `models.sh`: every link and size was checked, and a small test file confirmed
   that a wrong checksum is refused. The full models were not downloaded.
+- The SSH rules were tested with real logins in a throwaway container (Ubuntu
+  22.04): the right key from a Tailscale address got in. A wrong key, another
+  account, root, and addresses outside Tailscale's ranges were refused. The
+  firewall and Tailscale were stand-ins.
+- The software source, scheduled job and login checks in `verify.sh` caught every
+  problem planted in that container, and gave no false alarms before planting.
 - **Not tested:** a real installation on this hardware. The driver, GPU access in
-  Docker, and Steam's 32-bit packages will first run for real on the new drive.
+  Docker, the firewall rule for SSH, and Steam's 32-bit packages will first run for real on the new drive.
 
 ## Not included
-Remote login (SSH), the program that runs the models, dsh and ComfyUI. Add them after this base has
+The program that runs the models, dsh and ComfyUI. Add them after this base has
 been checked, so each one can be reviewed separately.

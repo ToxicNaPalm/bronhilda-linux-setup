@@ -22,7 +22,9 @@ and `README.md` from that version. Then paste:
 >    Does its report contain anything I should remove before sharing it?
 > 6. Does `models.sh` download only from the publisher pages it names? Compare
 >    each checksum with the one on that page. Does it refuse a file that differs?
-> 7. What would you change? Separate "must fix before running" from "nice to
+> 7. Can anyone reach the SSH login set up by `setup.sh` from outside Tailscale,
+>    without a key, or as root? Is there any moment during setup when they could?
+> 8. What would you change? Separate "must fix before running" from "nice to
 >    have", and quote the exact line for each finding.
 
 After installing, start a new chat with the reviewer and attach the verify report.
